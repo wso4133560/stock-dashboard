@@ -1,0 +1,13 @@
+.market-times { display:flex; gap:6px 16px; align-items:center; flex-wrap:wrap; margin:12px 0 0; padding:9px 14px; border:1px solid var(--line); border-radius:8px; background:white; }
+.market-stamps { display:flex; flex:1; align-items:center; gap:5px 18px; flex-wrap:wrap; font-size:13px; color:var(--muted); }
+.market-stamps time { color:var(--ink); font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#market-difference[data-warning=true] { color:#8b581f; }
+#update-both { padding:5px 10px; border-radius:5px; border:1px solid #bad3cc; background:#f4faf7; color:#17594e; font-weight:650; }
+#both-progress { flex-basis:100%; color:var(--muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere }
+#both-progress:not([hidden]) { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:4px 16px; border-top:1px solid var(--line); padding-top:7px }
+#both-progress strong { color:var(--ink) }
+#both-progress [data-state=failed] { color:#9b4827 }
+#both-progress [data-state=running] { color:var(--teal) }
+@media(max-width:900px){#both-progress:not([hidden]) { grid-template-columns:1fr }}
+@media(max-width:580px){.market-stamps { flex-basis:100% }.market-stamps>span { white-space:nowrap }.market-stamps #market-difference { white-space:normal } }
+@media(max-width:740px){.market-times{padding:8px 10px;gap:6px}.market-stamps{gap:2px 12px;font-size:12px}}

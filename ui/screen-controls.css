@@ -1,0 +1,141 @@
+#screen-controls {
+  margin: 0 16px 12px;
+  color: var(--ink);
+  font-size: 12px;
+  container-type: inline-size;
+}
+#screen-controls [hidden], #sector-panel [hidden] { display: none; }
+.stocks .search:has(+ #screen-controls) { margin-bottom: 10px; }
+.sc-fields {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 8px 12px;
+}
+.sc-group { min-width: 0; }
+.sc-group label { display: block; margin-bottom: 4px; color: #52686d; line-height: 1.4; }
+.sc-field { display: flex; gap: 4px; align-items: center; }
+.sc-field > span { flex: none; color: var(--muted); font-size: 11px; }
+#screen-controls input, #screen-controls select {
+  min-width: 0;
+  width: 100%;
+  height: 31px;
+  padding: 4px 7px;
+  border: 1px solid #cbd7d8;
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#screen-controls input[type="number"] { appearance: textfield; }
+#screen-controls input::-webkit-inner-spin-button,
+#screen-controls input::-webkit-outer-spin-button { appearance: none; }
+#screen-controls [aria-invalid="true"] { border-color: #a14731; background: #fff9f5; }
+#screen-controls select:focus-visible, .sc-sector button:focus-visible { outline: 2px solid #168b85; outline-offset: 1px; }
+.sc-toolbar { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.sc-tool, .sc-reset, .sc-sector-more {
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sc-tool {
+  display: block;
+  max-width: 54%;
+  overflow: hidden;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #edf5f2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-tool::after { content: '⌄'; margin-left: 4px; color: #507972; }
+.sc-tool[aria-expanded="true"]::after { content: '⌃'; }
+.sc-reset { margin-left: auto; padding: 4px 0 4px 5px; color: #5a7076; white-space: nowrap; }
+.sc-tool:hover, .sc-industry-chip:hover { background: #def0e9; }
+.sc-reset:hover, .sc-sector-more:hover, .sc-sector-name:hover { text-decoration: underline; }
+.sc-advanced, .sc-presets { margin-top: 9px; padding: 10px 0 2px; border-top: 1px solid var(--line); }
+.sc-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sc-timed { margin-top: 8px; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); }
+.sc-volume-info { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-top:5px;
+  line-height:1.5; font-size:11px; color:var(--muted); }
+.sc-volume-info .sc-action { padding:2px 6px; font-size:11px; }
+.sc-advanced { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+@container (min-width: 525px) {
+  .sc-primary { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, 1fr); }
+}
+.sc-preset-line { display: flex; align-items: center; gap: 6px; }
+.sc-preset-line + .sc-preset-line { margin-top: 6px; }
+.sc-action, .sc-industry-chip {
+  flex: none;
+  padding: 5px 8px;
+  border: 1px solid #c5d8d1;
+  border-radius: 5px;
+  background: #f4f8f6;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+}
+.sc-action:hover:enabled { border-color: var(--teal); }
+.sc-industry-chip { margin-top: 7px; padding: 3px 8px; text-align: left; overflow-wrap: anywhere; }
+.sc-feedback { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.sc-feedback:empty { display: none; }
+.sc-invalid { color: #9b422d; }
+
+.sc-sector {
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.sc-sector-head { display: flex; align-items: baseline; gap: 10px; padding: 11px 17px 9px; }
+.sc-sector-head h2 { margin: 0; font-size: 16px; }
+.sc-sector-info, .sc-sector-more { font-size: 12px; }
+.sc-sector-info { color: var(--muted); }
+.sc-sector-more { margin-left: auto; padding: 1px 0; }
+.sc-sector-viewport { max-height: 235px; overflow: auto; scrollbar-width: thin; scrollbar-color: #a7bdb8 transparent; }
+.sc-sector-table { font-size: 12px; }
+.sc-sector-table th, .sc-sector-table td { height: 28px; padding: 3px 16px; font-weight: 500; line-height: 1.35; }
+.sc-sector-table th:first-child, .sc-sector-table td:first-child { width: 39%; padding-left: 17px; }
+.sc-sector-table th:not(:first-child), .sc-sector-table td:not(:first-child) { width: 20.33%; text-align: right; }
+.sc-sector-table th { height: 27px; background: #f4f8f7; }
+.sc-sector-table td { border-color: #edf1ef; }
+.sc-sector-table tr:last-child td { border-bottom: 0; }
+.sc-sector-table td:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sc-sector-table tr.sc-selected { background: #e9f5ef; }
+.sc-sector-table tr.sc-selected td:first-child { box-shadow: inset 3px 0 var(--teal); }
+.sc-rank { display: inline-block; min-width: 2.2em; color: #6a7f80; font-variant-numeric: tabular-nums; }
+.sc-sector-name {
+  max-width: calc(100% - 2.3em);
+  overflow: hidden;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+@media (max-width: 740px) {
+  .sc-sector { margin-bottom: 12px; }
+  .sc-sector-head { padding: 9px 10px 7px; gap: 6px; }
+  .sc-sector-head h2 { font-size: 15px; }
+  .sc-sector-head .sc-sector-info { font-size: 11px; }
+  .sc-sector-viewport { max-height: 208px; }
+  .sc-sector-table th, .sc-sector-table td { height: 30px; padding: 3px 5px; font-size: 11px; }
+  .sc-sector-table th:first-child, .sc-sector-table td:first-child { width: 34%; padding-left: 10px; }
+  .sc-sector-table th:not(:first-child), .sc-sector-table td:not(:first-child) { width: 22%; }
+  .sc-sector-table th:last-child, .sc-sector-table td:last-child { padding-right: 10px; }
+  .sc-rank { min-width: 1.75em; }
+  .sc-sector-name { max-width: calc(100% - 1.8em); }
+  #screen-controls { margin-inline: 12px; }
+  .sc-fields { gap: 7px; }
+  .sc-tool, .sc-action, .sc-reset, .sc-sector-more { min-height: 29px; }
+  .shell:has(#desk[data-view="detail"]) #sector-panel { display: none; }
+}

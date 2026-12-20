@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>沪深股票与 ETF · 行情簿</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/screen-controls.css">
+  <link rel="stylesheet" href="/watch.css">
+  <link rel="stylesheet" href="/etfs.css">
+  <link rel="stylesheet" href="/futures.css">
+  <link rel="stylesheet" href="/market-status.css">
+  <link rel="stylesheet" href="/reverse-holdings.css">
+  <link rel="stylesheet" href="/signal-review.css">
+  <script src="/screen-controls.js" defer></script>
+  <script src="/watch.js" defer></script>
+  <script src="/reverse-holdings.js" defer></script>
+  <script src="/signal-review.js" defer></script>
+  <script src="/dashboard.js" defer></script>
+  <script src="/futures.js" defer></script>
+  <script src="/etfs.js" defer></script>
+  <script src="/market-status.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="shell mast-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>行情簿</div>
+    <div class="mast-divider"></div><span class="mast-title">沪深市场</span>
+    <span class="local"><i></i>本地行情服务</span>
+    <button id="update" class="primary" type="button"><span aria-hidden="true">↻</span> <strong id="update-label">更新行情</strong></button>
+    <button id="etf-update" class="primary" type="button" hidden>↻ 更新 ETF</button>
+    <button id="futures-update" class="primary" type="button" hidden>↻ 更新期货</button>
+  </div></header>
+  <main class="shell">
+    <div class="asset-switch" role="tablist" aria-label="行情类型">
+      <button id="stock-tab" type="button" role="tab" aria-selected="true" aria-controls="stock-view">股票列表</button>
+      <button id="etf-tab" type="button" role="tab" aria-selected="false" aria-controls="etf-view" tabindex="-1">ETF 列表</button>
+      <button id="futures-tab" type="button" role="tab" aria-selected="false" aria-controls="futures-view" tabindex="-1">期货价格</button>
+    </div>
+    <section class="market-times" aria-label="股票、ETF 与期货行情时间">
+      <div class="market-stamps" title="北京时间，按有有效价格和来源时间的证券取行情时间中位数">
+        <span>股票 <time id="stock-clock">—</time></span><span>ETF <time id="etf-clock">—</time></span>
+        <span>期货主力 <time id="futures-clock">—</time></span>
+        <span id="market-difference"></span>
+      </div>
+      <button type="button" id="update-both" title="同时刷新股票、ETF 和期货">一起更新</button>
+      <small id="both-progress" role="status" hidden></small>
+    </section>
+    <div id="stock-view" role="tabpanel" aria-labelledby="stock-tab">
+    <div class="intro">
+      <div><h1>沪深主板行情</h1><p id="asof">正在读取本地快照…</p></div>
+      <section class="daily-breadth" aria-labelledby="breadth-title">
+        <div class="breadth-heading"><h2 id="breadth-title">当日涨跌家数</h2><time id="breadth-date">—</time></div>
+        <div class="metrics breadth-values">
+          <div><span>上涨</span><strong id="up" class="up">—</strong><small>只</small></div>
+          <div><span>下跌</span><strong id="down" class="down">—</strong><small>只</small></div>
+        </div>
+        <p class="breadth-scope">沪深主板股票池 <b id="count">—</b> 只 · 平盘 <b id="flat">—</b> 只 · <span title="无成交或缺少该交易日的有效行情">未计入 <b id="breadth-missing">—</b> 只</span></p>
+      </section>
+      <button class="stock-list-jump" id="jump-to-stocks" type="button" aria-controls="scroller">浏览股票列表 ↓</button>
+    </div>
+    <div id="update-status" role="status" hidden></div>
+    <div class="stock-workspace">
+    <div id="sector-panel"></div>
+    <div id="watch-panel"></div>
+    <div id="signal-review"></div>
+    <div class="desk" id="desk" data-view="list">
+      <section class="panel stocks" aria-labelledby="stocks-title">
+        <div class="sectionhead"><h2 id="stocks-title">股票列表</h2><span class="muted" id="matches"></span></div>
+        <div class="search"><span aria-hidden="true">⚲</span><input id="search" type="search" aria-label="搜索股票" placeholder="搜索名称、代码、板块或主营业务"></div>
+        <div id="screen-controls"></div>
+        <p id="cutoff-counts" class="muted" hidden></p>
+        <div class="scroll-table" id="scroller" tabindex="0" role="region" aria-label="连续滚动股票列表"><table aria-labelledby="stocks-title"><thead><tr>
+          <th scope="col">股票 / 主营业务</th>
+          <th id="price-head" scope="col"><button data-sort="price">快照价 <span>↕</span></button></th>
+          <th id="change-head" scope="col"><button data-sort="change">涨跌幅 <span>↓</span></button></th>
+        </tr></thead><tbody id="rows"></tbody></table><p id="list-note" class="empty" role="status">正在读取股票…</p></div>
+        <div id="list-error" class="list-error" role="status" hidden>股票列表读取失败 <button id="list-retry">重试</button></div>
+        <div class="list-foot"><span id="range"></span><button id="to-top" disabled>↑ 回到顶部</button></div>
+      </section>
+      <section class="panel detail" id="detail" aria-label="个股分钟行情">
+        <button id="back-list" class="back-list">‹ 返回股票列表</button>
+        <div class="detail-header">
+          <div><div class="symbol" id="symbol">个股行情</div><h2 id="name">正在读取…</h2></div>
+          <div class="quotation"><span>快照最新价 / 元</span><div><strong id="price">—</strong><b id="change">—</b></div></div>
+        </div>
+        <p id="screen-reason" hidden></p>
+        <div id="watch-actions"></div>
+        <div class="chart-section">
+          <div class="sectionhead chart-head"><h3>1 分钟 K 线</h3><div class="tabs" id="periods" aria-label="图表日期范围">
+            <button data-period="both" aria-pressed="true">两日</button><button data-period="previous" aria-pressed="false">上一日</button><button data-period="date" aria-pressed="false">当日</button>
+          </div></div>
+          <p class="chart-meta" id="chart-meta"></p>
+          <div class="volume-tools"><label><input id="vwap-toggle" type="checkbox" checked> <i></i>当日成交均价线</label></div>
+          <div id="chart-wrap"><canvas id="chart" tabindex="0" aria-label="真实分钟开高低收与成交量，用左右方向键逐根查看"></canvas><span id="chart-note" hidden></span></div>
+          <div id="readout" role="status">移动到图上查看每分钟的开高低收和成交量</div>
+          <p id="minute-info"></p><small id="minute-reason" class="muted"></small>
+        </div>
+        <div class="profile">
+          <div class="sectionhead"><h3>公司资料</h3><span class="muted" id="profile-date"></span></div>
+          <dl><dt>主营业务</dt><dd id="business">—</dd><dt>行业板块</dt><dd id="industry">—</dd><dt>概念板块</dt><dd id="concepts" class="chips"></dd><dt>交易所</dt><dd id="exchange">—</dd><dt>交易权限</dt><dd id="access">—</dd><dt>行情时间</dt><dd id="quote-time">—</dd><dt>交易状态</dt><dd id="trading-state">—</dd></dl>
+          <p class="hint" id="trading-note" hidden>快照成交量为零，请核实当日交易状态。</p>
+        </div>
+        <div id="reverse-holdings"></div>
+        <section class="event-section">
+          <div class="sectionhead"><h3>近期重要公告</h3><span class="muted" id="event-range"></span></div>
+          <p id="event-state" class="muted"></p><ul id="event-items"></ul>
+        </section>
+      </section>
+    </div>
+    </div>
+    <footer><p>收录沪深主板普通 A 股，按保守口径剔除风险警示股和存托凭证。实际交易以券商账户权限及个股交易状态为准。</p><p>行情取自 AKShare / 新浪财经，主营业务及板块取自同花顺 F10。时间均为北京时间。</p></footer>
+    </div>
+    <section id="etf-view" role="tabpanel" aria-labelledby="etf-tab" hidden></section>
+    <section id="futures-view" role="tabpanel" aria-labelledby="futures-tab" hidden>
+      <div class="intro">
+        <div><h1>国内期货价格</h1><p id="futures-asof">正在读取本地行情…</p></div>
+        <div id="futures-summary" aria-live="polite"></div>
+      </div>
+      <div id="futures-status" role="status" hidden></div>
+      <div id="futures-heat" role="group" aria-label="板块主力平均涨跌幅，点击筛选"></div>
+      <div id="futures-desk">
+      <div class="panel" id="futures-list">
+        <div class="futures-tools">
+          <div class="tabs" role="group" aria-label="合约范围">
+            <button type="button" data-futures-scope="main" aria-pressed="true">主力合约</button>
+            <button type="button" data-futures-scope="all" aria-pressed="false">全部月份</button>
+          </div>
+          <input type="search" id="futures-search" placeholder="搜索品种或代码，如黄金、AU" aria-label="搜索期货品种或代码">
+          <select id="futures-exchange" aria-label="按交易所筛选"><option value="">全部交易所</option></select>
+          <button type="button" id="futures-stars" aria-pressed="false">☆ 自选</button>
+          <button type="button" id="futures-clear">重置</button>
+        </div>
+        <div id="futures-rank" role="group" aria-label="快速排序">
+          <button type="button" data-rank="volume">成交活跃</button>
+          <button type="button" data-rank="change">涨幅榜</button>
+          <button type="button" data-rank="change" data-asc>跌幅榜</button>
+          <button type="button" data-rank="amplitude">高振幅</button>
+          <button type="button" data-rank="position_delta">增仓榜</button>
+          <button type="button" data-rank="position_delta" data-asc>减仓榜</button>
+          <span class="muted" id="futures-count"></span>
+          <button type="button" id="futures-expand" aria-pressed="false">展开表格</button>
+        </div>
+        <div id="futures-scroll" tabindex="0" role="region" aria-label="期货行情表，可横向滚动">
+          <table aria-label="国内期货价格"><thead><tr id="futures-head"></tr></thead><tbody id="futures-body"></tbody></table>
+          <p class="empty" id="futures-empty" hidden></p>
+        </div>
+      </div>
+      <section class="panel" id="futures-detail" aria-label="期货合约详情" hidden>
+        <button id="futures-back" type="button">‹ 返回行情列表</button>
+        <div id="futures-title"></div>
+        <div class="fq-chart">
+          <div class="fq-row">
+            <span id="futures-period-end" class="muted"></span>
+            <div class="tabs" role="group" aria-label="K 线周期">
+              <button type="button" data-period="1">1 分</button>
+              <button type="button" data-period="5">5 分</button>
+              <button type="button" data-period="15">15 分</button>
+            </div>
+          </div>
+          <div id="futures-readout"></div>
+          <div class="fq-plot">
+            <canvas id="futures-chart" tabindex="0" aria-label="合约分钟 K 线和成交量，左右方向键查看各根 K 线"></canvas>
+            <div id="futures-chart-note" role="status"></div>
+          </div>
+        </div>
+        <div id="futures-facts"></div>
+        <div id="futures-book"></div>
+        <div class="fq-months">
+          <div class="fq-row"><strong>同品种合约</strong><span class="muted">价差 = 各月最新价 − 所选价</span></div>
+          <div id="futures-months"></div>
+        </div>
+      </section>
+      </div>
+      <footer>
+        <p>板块按用途分组，展示各板块有效主力涨跌幅的算术平均，点击可筛选。振幅按高低价差除以昨结算价计算，圆点标出最新价在日内区间的位置。增减仓对比同合约上次成功快照。</p>
+        <p>分钟图按需获取，横轴按实际返回的 K 线等距排列。末根 K 线显示行情源标记的周期时间，可能尚未收盘。跨月价差使用各合约最新成交价，成交时间可能不同。</p>
+        <p>主力合约按同品种持仓量最大选取，持仓量相同时优先成交量较大的合约。涨跌幅以昨结算价为基准。成交量和持仓量单位为手。</p>
+        <p>数据来自 AKShare / 新浪期货，按品种原始报价单位显示。合约代码沿用行情源格式。交易日及行情时间见各行，夜盘交易日可能与自然日不同。行情可能延迟。</p>
+      </footer>
+    </section>
+  </main>
+</body></html>

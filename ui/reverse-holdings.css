@@ -1,0 +1,25 @@
+#reverse-holdings {
+  border-top: 1px solid var(--line);
+  padding: 17px 24px;
+}
+#reverse-holdings .sectionhead { align-items: baseline; }
+#reverse-holdings button {
+  color: var(--teal);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 4px 9px;
+}
+#reverse-holdings button:disabled { color: var(--muted); cursor: default; }
+.reverse-coverage, .reverse-note { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.reverse-coverage { margin: 9px 0; }
+.reverse-note { margin: 8px 0 0; }
+.reverse-results { max-height: 340px; overflow: auto; }
+#reverse-holdings th, #reverse-holdings td { padding: 7px 5px; font-size: 12px; }
+#reverse-holdings th:nth-child(2), #reverse-holdings td:nth-child(2) { width: 24%; }
+#reverse-holdings th:last-child, #reverse-holdings td:last-child { width: 84px; white-space: nowrap; }
+#reverse-holdings tbody tr { cursor: default; }
+#reverse-holdings td:first-child a { color: var(--teal); overflow-wrap: anywhere; }
+#reverse-holdings td small { font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) { #reverse-holdings { padding: 15px; } }

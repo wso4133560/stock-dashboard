@@ -1,0 +1,10 @@
+# Local Python environment and bytecode
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Local market snapshots, generated reports and working files
+/.server/
+/output/
+/temp/
+/股票名单.html
